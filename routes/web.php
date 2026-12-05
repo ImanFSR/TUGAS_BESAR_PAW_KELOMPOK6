@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MenuController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -36,11 +37,11 @@ Route::middleware('auth')->group(function () {
 
     // ===== Owner saja =====
     Route::middleware('role:owner')->group(function () {
-        // [#9 Dashboard]
+// [#9 Dashboard]
         Route::get('/dashboard', fn () => view('owner.dashboard'))->name('dashboard');
 
         // [#3 CRUD master]
-        Route::get('/menus', fn () => view('owner.menu'))->name('menus.index');
+        Route::resource('menus', MenuController::class);
         Route::get('/categories', fn () => view('placeholder', ['title' => 'Master Kategori']))->name('categories.index');
         Route::get('/users', fn () => view('placeholder', ['title' => 'Master Pengguna']))->name('users.index');
 
