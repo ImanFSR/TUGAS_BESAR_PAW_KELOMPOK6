@@ -11,12 +11,31 @@ use Illuminate\View\View;
 
 class MenuController extends Controller
 {
-    // Tampilkan daftar menu
-    public function index(): View
+    /**
+     * Tampilkan daftar menu beserta filter dan form tambah cepat.
+     */
+    public function index(Request $request): View
     {
-        $menus = Menu::with('category')->orderBy('name')->get();
+        $query = Menu::with('category');
 
-        return view('menus.index', compact('menus'));
+        if ($request->filled('q')) {
+            $query->where('name', 'like', '%'.$request->string('q')->trim().'%');
+        }
+
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->integer('category_id'));
+        }
+
+        match ($request->string('sort')->toString()) {
+            'price_desc' => $query->orderByDesc('price'),
+            'stock_asc' => $query->orderBy('stock'),
+            default => $query->orderBy('name'),
+        };
+
+        $menus = $query->paginate(10)->withQueryString();
+        $categories = Category::orderBy('name')->get();
+
+        return view('menus.index', compact('menus', 'categories'));
     }
 
     // Form tambah menu
