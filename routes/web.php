@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MenuController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -29,7 +30,9 @@ Route::middleware('auth')->group(function () {
         // Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         // PLACEHOLDER sementara (hapus saat DashboardController dibuat):
         Route::get('/dashboard', fn () => view('placeholder', ['title' => 'Dashboard Owner']))->name('dashboard');
-        // Route::resource('menus', MenuController::class);
+
+        Route::resource('menus', MenuController::class);
+
         // Route::resource('categories', CategoryController::class);
         // Route::resource('users', UserController::class);
         // Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
