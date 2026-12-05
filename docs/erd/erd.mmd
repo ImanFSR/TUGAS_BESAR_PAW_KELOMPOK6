@@ -1,0 +1,67 @@
+erDiagram
+    USERS ||--o{ ORDERS : "mencatat (kasir)"
+    USERS ||--o{ STOCK_LOGS : "melakukan"
+    CATEGORIES ||--o{ MENUS : "mengelompokkan"
+    ORDERS ||--|{ ORDER_ITEMS : "berisi"
+    MENUS ||--o{ ORDER_ITEMS : "dipesan di"
+    MENUS ||--o{ STOCK_LOGS : "riwayat stok"
+    ORDERS ||--o{ STOCK_LOGS : "memicu"
+
+    USERS {
+        bigint id PK
+        varchar name
+        varchar email UK
+        varchar password
+        enum role "owner, staf"
+        boolean is_active
+        timestamps created_updated
+    }
+    CATEGORIES {
+        bigint id PK
+        varchar name UK
+        varchar description
+        timestamps created_updated
+    }
+    MENUS {
+        bigint id PK
+        bigint category_id FK
+        varchar name UK
+        uint price
+        uint stock
+        uint min_stock
+        boolean is_active
+        timestamps created_updated
+    }
+    ORDERS {
+        bigint id PK
+        varchar invoice_no UK
+        bigint user_id FK
+        enum channel "dine_in, takeaway, online, frozen"
+        enum status "pending, diproses, selesai, dibatalkan"
+        enum payment_method "tunai, qris (null sebelum bayar)"
+        uint total
+        uint amount_paid
+        uint change_amount
+        varchar note
+        datetime completed_at
+        timestamps created_updated
+    }
+    ORDER_ITEMS {
+        bigint id PK
+        bigint order_id FK
+        bigint menu_id FK
+        uint qty
+        uint price "snapshot harga"
+        uint subtotal
+    }
+    STOCK_LOGS {
+        bigint id PK
+        bigint menu_id FK
+        bigint user_id FK
+        bigint order_id FK "nullable"
+        enum type "stok_harian, penjualan, pembatalan, koreksi"
+        int qty_change
+        uint stock_after
+        varchar note
+        timestamps created_updated
+    }
