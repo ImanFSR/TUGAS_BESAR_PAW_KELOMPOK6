@@ -1,0 +1,31 @@
+/* Gaya khusus halaman kasir/pesanan/struk (fitur #4 #5). Dimuat dari view terkait. */
+[hidden]{display:none !important}
+button.menu-card{font:inherit;text-align:left;color:inherit}
+button.menu-card:disabled{cursor:not-allowed}
+button.menu-card:not(:disabled):hover{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink)}
+button.menu-card:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.chip{font:inherit;font-weight:800;cursor:pointer}
+.alert-success{background:var(--ok-bg);color:var(--ink)}
+.qty-btn{min-width:30px;min-height:36px;border:0;background:transparent;color:var(--ink);font:800 20px var(--display);cursor:pointer}
+.cart-row .sub{width:84px;text-align:right}
+.cart-empty{margin:12px 0}
+.pay-dialog{width:min(420px,calc(100vw - 32px));padding:24px;color:var(--ink)}
+.pay-dialog::backdrop{background:rgba(26,67,51,.55)}
+.pay-methods{display:flex;gap:10px;margin:14px 0}
+.pay-methods label{margin:0;cursor:pointer}
+.pay-methods input{position:absolute;opacity:0}
+.pay-methods input:checked + .chip{background:var(--ink);color:#fff}
+.pay-methods input:focus-visible + .chip{outline:3px solid var(--sun);outline-offset:2px}
+.pager{display:flex;gap:12px}
+.receipt{max-width:460px;margin:0 auto}
+.receipt h2{text-align:center}
+.receipt table{min-width:0}
+.receipt td,.receipt th{padding:8px 4px}
+.receipt .line{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.receipt hr{border:0;border-top:2px dashed #C9D8CC;margin:12px 0}
+@media print{
+  .topbar,.no-print,.alert{display:none !important}
+  body{background:#fff}
+  .container{padding:0}
+  .card{box-shadow:none;border:0}
+}
