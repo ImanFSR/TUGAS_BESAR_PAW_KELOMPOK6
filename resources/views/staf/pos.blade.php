@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Kasir')
 @section('nav')
-    @include('partials.nav-staf', ['active' => 'pos'])
+    @include(auth()->user()->isOwner() ? 'partials.nav-owner' : 'partials.nav-staf', ['active' => 'pos'])
 @endsection
 @section('content')
 <link rel="stylesheet" href="{{ asset('css/pos.css') }}">

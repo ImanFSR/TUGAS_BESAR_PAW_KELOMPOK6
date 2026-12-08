@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PosController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -28,8 +30,13 @@ Route::middleware('auth')->group(function () {
     // ===== Owner + Staf =====
     Route::middleware('role:owner,staf')->group(function () {
         // [#4 #5 POS & transaksi]
-        Route::get('/pos', fn () => view('staf.pos'))->name('pos.index');
-        Route::get('/pesanan', fn () => view('staf.pesanan'))->name('orders.index');
+        Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
+        Route::post('/pos/orders', [PosController::class, 'store'])->name('orders.store');
+        Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::post('/pesanan/{order}/proses', [OrderController::class, 'process'])->name('orders.process');
+        Route::post('/pesanan/{order}/selesai', [OrderController::class, 'complete'])->name('orders.complete');
+        Route::post('/pesanan/{order}/batal', [OrderController::class, 'cancel'])->name('orders.cancel');
 
         // [#3 CRUD master / stok harian]
         Route::get('/stok', fn () => view('placeholder', ['title' => 'Stok Harian']))->name('stock.index');

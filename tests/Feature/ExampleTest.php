@@ -12,6 +12,7 @@ class ExampleTest extends TestCase
      */
     public function test_the_application_returns_a_successful_response(): void
     {
+        // Halaman utama mengarahkan pengguna ke halaman login.
         $response = $this->get('/');
 
         $response->assertRedirect(route('login'));

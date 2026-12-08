@@ -4,6 +4,7 @@
     @include(auth()->user()->isOwner() ? 'partials.nav-owner' : 'partials.nav-staf', ['active' => 'pesanan'])
 @endsection
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/pos.css') }}">
 <main class="container">
     <h1>Antrean <span class="hl">pesanan</span></h1>
 
@@ -18,10 +19,13 @@
         </div>
     @endif
 
-    {{-- M3: @foreach($orders as $order) --}}
+    {{-- TODO #7 (Haikal): form cari invoice, filter status/metode bayar, dan urutan --}}
+
     <div class="table-wrap">
         <table>
-            <thead><tr><th>Invoice</th><th>Waktu</th><th>Kanal</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead>
+            <thead>
+                <tr><th>Invoice</th><th>Waktu</th><th>Kanal</th><th>Total</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
             <tbody>
                 @forelse ($orders as $order)
                     <tr>

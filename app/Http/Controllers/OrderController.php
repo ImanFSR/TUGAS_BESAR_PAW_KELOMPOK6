@@ -16,7 +16,7 @@ class OrderController extends Controller
 {
     public function index()
     {
-        //(Haikal): tambahkan pencarian invoice, filter status/metode bayar, dan urutan di sini.
+        // TODO #7 (Haikal): tambahkan pencarian invoice, filter status/metode bayar, dan urutan di sini.
         $orders = Order::with('user')->latest()->simplePaginate(15);
 
         return view('staf.pesanan', compact('orders'));
