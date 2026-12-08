@@ -36,4 +36,31 @@ class OrderController extends Controller
 
         return back()->with('status', "Pesanan {$order->invoice_no} sedang diproses.");
     }
+
+    public function complete(Request $request, Order $order, OrderService $orders): RedirectResponse
+    {
+        $data = $request->validate([
+            'payment_method' => ['required', Rule::in(Order::PAYMENTS)],
+            'amount_paid' => ['required_if:payment_method,tunai', 'nullable', 'integer', 'min:0'],
+        ], [
+            'payment_method.required' => 'Metode pembayaran wajib dipilih.',
+            'payment_method.in' => 'Metode pembayaran tidak valid.',
+            'amount_paid.required_if' => 'Uang diterima wajib diisi untuk pembayaran tunai.',
+            'amount_paid.integer' => 'Uang diterima harus berupa angka bulat.',
+            'amount_paid.min' => 'Uang diterima tidak boleh minus.',
+        ]);
+
+        $orders->complete($order, $data['payment_method'], (int) ($data['amount_paid'] ?? 0));
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('status', 'Pembayaran tercatat. Pesanan selesai.');
+    }
+
+    public function cancel(Request $request, Order $order, OrderService $orders): RedirectResponse
+    {
+        $orders->cancel($order, $request->user()->id);
+
+        return back()->with('status', "Pesanan {$order->invoice_no} dibatalkan dan stok dikembalikan.");
+    }
 }
