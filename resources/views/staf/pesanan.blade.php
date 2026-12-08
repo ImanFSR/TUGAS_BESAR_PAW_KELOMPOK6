@@ -7,37 +7,138 @@
 <main class="container">
     <h1>Antrean <span class="hl">pesanan</span></h1>
 
-    <form class="toolbar" method="GET">
-        <input class="input" type="search" name="q" placeholder="Cari no. invoice…" aria-label="Cari invoice">
-        <select class="input" name="status" aria-label="Status"><option>Status: Semua</option><option>Pending</option><option>Diproses</option><option>Selesai</option><option>Dibatalkan</option></select>
-        <select class="input" name="bayar" aria-label="Pembayaran"><option>Bayar: Semua</option><option>Tunai</option><option>QRIS</option></select>
-        <select class="input" name="urut" aria-label="Urutan"><option>Urut: Terbaru</option><option>Total terbesar</option></select>
-    </form>
+    @if (session('status'))
+        <div class="alert alert-success">{{ session('status') }}</div>
+    @endif
+    @if ($errors->any())
+        <div class="alert alert-error">
+            @foreach ($errors->all() as $message)
+                <div>{{ $message }}</div>
+            @endforeach
+        </div>
+    @endif
 
     {{-- M3: @foreach($orders as $order) --}}
     <div class="table-wrap">
         <table>
             <thead><tr><th>Invoice</th><th>Waktu</th><th>Kanal</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead>
             <tbody>
-                <tr><td><b>INV-20261117-0096</b></td><td>19:02</td><td>Online</td><td>Rp 55.000</td><td><span class="badge b-pending">Pending</span></td>
-                    <td><div class="actions"><button class="btn btn-sm btn-primary">Proses</button><button class="btn btn-sm btn-danger">Batal</button></div></td></tr>
-                <tr><td><b>INV-20261117-0095</b></td><td>18:58</td><td>Dine-in</td><td>Rp 40.000</td><td><span class="badge b-proses">Diproses</span></td>
-                    <td><div class="actions"><button class="btn btn-sm btn-primary">Selesaikan &amp; bayar</button><button class="btn btn-sm btn-danger">Batal</button></div></td></tr>
-                <tr><td><b>INV-20261117-0094</b></td><td>18:51</td><td>Takeaway</td><td>Rp 22.000</td><td><span class="badge b-selesai">Selesai</span> <span class="muted">QRIS</span></td>
-                    <td><div class="actions"><button class="btn btn-sm">Cetak struk</button></div></td></tr>
-                <tr><td><b>INV-20261117-0093</b></td><td>18:47</td><td>Dine-in</td><td>Rp 30.000</td><td><span class="badge b-batal">Dibatalkan</span></td><td>—</td></tr>
+                @forelse ($orders as $order)
+                    <tr>
+                        <td><a href="{{ route('orders.show', $order) }}"><b>{{ $order->invoice_no }}</b></a></td>
+                        <td>{{ $order->created_at->format('d/m H:i') }}</td>
+                        <td>{{ \App\Support\OrderLabel::channel($order->channel) }}</td>
+                        <td>{{ \App\Support\OrderLabel::rupiah($order->total) }}</td>
+                        <td>
+                            <span class="badge {{ \App\Support\OrderLabel::badge($order->status) }}">{{ \App\Support\OrderLabel::status($order->status) }}</span>
+                            <span class="muted">{{ \App\Support\OrderLabel::payment($order->payment_method) }}</span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                @if ($order->status === 'pending')
+                                    <form method="POST" action="{{ route('orders.process', $order) }}">
+                                        @csrf
+                                        <button class="btn btn-sm btn-primary">Proses</button>
+                                    </form>
+                                @endif
+                                @if ($order->status === 'diproses')
+                                    <button type="button" class="btn btn-sm btn-primary js-pay"
+                                            data-action="{{ route('orders.complete', $order) }}"
+                                            data-total="{{ $order->total }}"
+                                            data-invoice="{{ $order->invoice_no }}">Selesaikan &amp; bayar</button>
+                                @endif
+                                @if (in_array($order->status, ['pending', 'diproses'], true))
+                                    <form method="POST" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('Batalkan pesanan ini? Stok akan dikembalikan.')">
+                                        @csrf
+                                        <button class="btn btn-sm btn-danger">Batal</button>
+                                    </form>
+                                @endif
+                                @if ($order->status === 'selesai')
+                                    <a class="btn btn-sm" href="{{ route('orders.show', $order) }}">Struk</a>
+                                @endif
+                                @if ($order->status === 'dibatalkan')
+                                    <span class="muted">—</span>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="muted" style="text-align:center;padding:28px">Belum ada pesanan. Buat pesanan pertama dari halaman Kasir.</td></tr>
+                @endforelse
             </tbody>
         </table>
     </div>
 
-    {{-- Modal "Selesaikan & bayar" (M3: tampilkan lewat Bootstrap modal / Alpine.js) --}}
-    <section class="card" style="max-width:420px">
-        <h2>Selesaikan &amp; bayar</h2>
-        <p class="muted" style="margin:4px 0 16px">INV-20261117-0095 · Total <b>Rp 40.000</b></p>
-        <div class="toolbar" style="margin-bottom:16px"><a class="chip on" href="#">Tunai</a><a class="chip" href="#">QRIS</a></div>
-        <div class="field"><label for="uang">Uang diterima</label><input id="uang" class="input" value="50.000"></div>
-        <div class="total"><span class="muted">Kembalian</span><b>Rp 10.000</b></div>
-        <button class="btn btn-primary btn-block">Konfirmasi lunas</button>
-    </section>
+    <div class="pager">
+        @if ($orders->previousPageUrl())<a class="chip" href="{{ $orders->previousPageUrl() }}">‹ Sebelumnya</a>@endif
+        @if ($orders->nextPageUrl())<a class="chip" href="{{ $orders->nextPageUrl() }}">Berikutnya ›</a>@endif
+    </div>
 </main>
+
+<dialog id="payDialog" class="card pay-dialog">
+    <form method="POST" id="payForm" action="">
+        @csrf
+        <h2>Selesaikan &amp; bayar</h2>
+        <p class="muted" style="margin:4px 0 0"><span id="payInvoice"></span> · Total <b id="payTotal"></b></p>
+
+        <div class="pay-methods">
+            <label><input type="radio" name="payment_method" value="tunai" checked><span class="chip">Tunai</span></label>
+            <label><input type="radio" name="payment_method" value="qris"><span class="chip">QRIS</span></label>
+        </div>
+
+        <div class="field" id="cashBox">
+            <label for="amountPaid">Uang diterima (Rp)</label>
+            <input id="amountPaid" name="amount_paid" type="number" min="0" step="1" class="input" inputmode="numeric">
+        </div>
+        <p class="muted" id="qrisNote" hidden style="margin-top:0">QRIS dibayar pas sesuai total tagihan.</p>
+
+        <div class="total"><span class="muted">Kembalian</span><b id="payChange">Rp 0</b></div>
+
+        <div class="actions" style="justify-content:flex-end">
+            <button type="button" class="btn" id="payClose">Tutup</button>
+            <button class="btn btn-primary">Konfirmasi lunas</button>
+        </div>
+    </form>
+</dialog>
+
+<script>
+(function () {
+    var dialog = document.getElementById('payDialog');
+    var form = document.getElementById('payForm');
+    var amount = document.getElementById('amountPaid');
+    var cashBox = document.getElementById('cashBox');
+    var qrisNote = document.getElementById('qrisNote');
+    var changeEl = document.getElementById('payChange');
+    var total = 0;
+
+    function rupiah(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+    function method() { return form.querySelector('input[name=payment_method]:checked').value; }
+
+    function refresh() {
+        var cash = method() === 'tunai';
+        cashBox.hidden = !cash;
+        qrisNote.hidden = cash;
+        amount.disabled = !cash;
+        var paid = parseInt(amount.value, 10) || 0;
+        changeEl.textContent = rupiah(cash ? Math.max(0, paid - total) : 0);
+    }
+
+    document.querySelectorAll('.js-pay').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            total = parseInt(btn.dataset.total, 10) || 0;
+            form.action = btn.dataset.action;
+            document.getElementById('payInvoice').textContent = btn.dataset.invoice;
+            document.getElementById('payTotal').textContent = rupiah(total);
+            form.querySelector('input[value=tunai]').checked = true;
+            amount.value = '';
+            refresh();
+            dialog.showModal();
+            amount.focus();
+        });
+    });
+
+    form.addEventListener('input', refresh);
+    document.getElementById('payClose').addEventListener('click', function () { dialog.close(); });
+})();
+</script>
 @endsection
