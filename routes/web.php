@@ -8,6 +8,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ReportController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -56,6 +57,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('users', UserController::class)->except(['show']);
 
         // [#6 #7 Laporan]
-        Route::get('/laporan', fn () => view('owner.laporan'))->name('reports.index');
+        Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/laporan/csv', [ReportController::class, 'csv'])->name('reports.csv');
+        Route::get('/laporan/cetak', [ReportController::class, 'print'])->name('reports.print');
     });
 });
