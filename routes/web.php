@@ -2,10 +2,10 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PosController;
-use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,7 +48,7 @@ Route::middleware('auth')->group(function () {
     // ===== Owner saja =====
     Route::middleware('role:owner')->group(function () {
 // [#9 Dashboard]
-        Route::get('/dashboard', fn () => view('owner.dashboard'))->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         // [#3 CRUD master]
         Route::resource('menus', MenuController::class);
@@ -56,8 +56,6 @@ Route::middleware('auth')->group(function () {
         Route::resource('users', UserController::class)->except(['show']);
 
         // [#6 #7 Laporan]
-        Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
-        Route::get('/laporan/csv', [ReportController::class, 'csv'])->name('reports.csv');
-        Route::get('/laporan/cetak', [ReportController::class, 'print'])->name('reports.print');
+        Route::get('/laporan', fn () => view('owner.laporan'))->name('reports.index');
     });
 });
