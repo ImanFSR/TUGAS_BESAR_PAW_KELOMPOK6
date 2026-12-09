@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\MenuController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -25,15 +27,15 @@ Route::middleware('auth')->group(function () {
 
     // ===== Owner saja =====
     Route::middleware('role:owner')->group(function () {
-        // TODO M3: DashboardController, MenuController, CategoryController, UserController, ReportController
-        // Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-        // PLACEHOLDER sementara (hapus saat DashboardController dibuat):
-        Route::get('/dashboard', fn () => view('placeholder', ['title' => 'Dashboard Owner']))->name('dashboard');
-        // Route::resource('menus', MenuController::class);
-        // Route::resource('categories', CategoryController::class);
-        // Route::resource('users', UserController::class);
-        // Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
-        // Route::get('/laporan/csv', [ReportController::class, 'csv'])->name('reports.csv');
-        // Route::get('/laporan/pdf', [ReportController::class, 'pdf'])->name('reports.pdf');
+        // [#9 Dashboard]
+        Route::get('/dashboard', fn () => view('owner.dashboard'))->name('dashboard');
+
+        // [#3 CRUD master]
+        Route::resource('menus', MenuController::class);
+        Route::resource('categories', CategoryController::class);
+        Route::get('/users', fn () => view('placeholder', ['title' => 'Master Pengguna']))->name('users.index');
+
+        // [#6 #7 Laporan]
+        Route::get('/laporan', fn () => view('owner.laporan'))->name('reports.index');
     });
 });
