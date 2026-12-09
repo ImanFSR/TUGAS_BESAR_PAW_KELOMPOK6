@@ -4,9 +4,9 @@
         <a class="{{ $active == 'dashboard' ? 'on' : '' }}" href="{{ url('/dashboard') }}">Dashboard</a>
         <a class="{{ $active == 'pesanan' ? 'on' : '' }}" href="{{ url('/pesanan') }}">Pesanan</a>
         <a class="{{ $active == 'menu' ? 'on' : '' }}" href="{{ url('/menus') }}">Menu</a>
-        <a href="{{ url('/categories') }}">Kategori</a>
+        <a class="{{ $active == 'kategori' ? 'on' : '' }}" href="{{ url('/categories') }}">Kategori</a>
         <a href="{{ url('/stok') }}">Stok Harian</a>
-        <a href="{{ url('/users') }}">Pengguna</a>
+        <a class="{{ $active == 'pengguna' ? 'on' : '' }}" href="{{ url('/users') }}">Pengguna</a>
         <a class="{{ $active == 'laporan' ? 'on' : '' }}" href="{{ url('/laporan') }}">Laporan</a>
     </nav>
     <div class="user">

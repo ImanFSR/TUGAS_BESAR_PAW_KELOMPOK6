@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PosController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -49,8 +51,8 @@ Route::middleware('auth')->group(function () {
 
         // [#3 CRUD master]
         Route::resource('menus', MenuController::class);
-        Route::get('/categories', fn () => view('placeholder', ['title' => 'Master Kategori']))->name('categories.index');
-        Route::get('/users', fn () => view('placeholder', ['title' => 'Master Pengguna']))->name('users.index');
+        Route::resource('categories', CategoryController::class)->except(['create', 'show']);
+        Route::resource('users', UserController::class)->except(['show']);
 
         // [#6 #7 Laporan]
         Route::get('/laporan', fn () => view('owner.laporan'))->name('reports.index');
