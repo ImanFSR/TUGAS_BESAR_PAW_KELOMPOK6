@@ -14,10 +14,20 @@ use Illuminate\Validation\Rule;
  */
 class OrderController extends Controller
 {
-    public function index()
+    /** Antrean pesanan + pencarian invoice, filter status/metode bayar, dan urutan (fitur #7). */
+    public function index(Request $request)
     {
-        // TODO #7 (Haikal): tambahkan pencarian invoice, filter status/metode bayar, dan urutan di sini.
-        $orders = Order::with('user')->latest()->simplePaginate(15);
+        $status = in_array($request->status, Order::STATUSES, true) ? $request->status : null;
+        $payment = in_array($request->payment, Order::PAYMENTS, true) ? $request->payment : null;
+        $sort = $request->sort === 'total' ? 'total' : 'terbaru';
+
+        $orders = Order::with('user')
+            ->when($request->filled('q'), fn ($q) => $q->where('invoice_no', 'like', '%' . trim($request->q) . '%'))
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($payment, fn ($q) => $q->where('payment_method', $payment))
+            ->when($sort === 'total', fn ($q) => $q->orderByDesc('total')->orderByDesc('id'), fn ($q) => $q->latest('id'))
+            ->simplePaginate(15)
+            ->withQueryString(); // supaya filter tetap aktif saat pindah halaman
 
         return view('staf.pesanan', compact('orders'));
     }

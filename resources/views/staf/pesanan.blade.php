@@ -19,7 +19,28 @@
         </div>
     @endif
 
-    {{-- TODO #7 (Haikal): form cari invoice, filter status/metode bayar, dan urutan --}}
+    <form class="toolbar" method="GET" action="{{ route('orders.index') }}">
+        <input class="input" type="search" name="q" value="{{ request('q') }}" placeholder="Cari no. invoice…" aria-label="Cari invoice">
+        <select class="input" name="status" aria-label="Filter status" onchange="this.form.submit()">
+            <option value="">Status: Semua</option>
+            @foreach (\App\Models\Order::STATUSES as $s)
+                <option value="{{ $s }}" @selected(request('status') === $s)>{{ \App\Support\OrderLabel::status($s) }}</option>
+            @endforeach
+        </select>
+        <select class="input" name="payment" aria-label="Filter pembayaran" onchange="this.form.submit()">
+            <option value="">Bayar: Semua</option>
+            <option value="tunai" @selected(request('payment') === 'tunai')>Tunai</option>
+            <option value="qris" @selected(request('payment') === 'qris')>QRIS</option>
+        </select>
+        <select class="input" name="sort" aria-label="Urutan" onchange="this.form.submit()">
+            <option value="">Urut: Terbaru</option>
+            <option value="total" @selected(request('sort') === 'total')>Total terbesar</option>
+        </select>
+        <button type="submit" class="btn btn-sm">Cari</button>
+        @if (request()->hasAny(['q', 'status', 'payment', 'sort']) && (request('q') || request('status') || request('payment') || request('sort')))
+            <a class="btn btn-sm" href="{{ route('orders.index') }}">Reset</a>
+        @endif
+    </form>
 
     <div class="table-wrap">
         <table>
