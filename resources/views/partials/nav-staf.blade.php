@@ -3,7 +3,7 @@
     <nav class="nav">
         <a class="{{ $active == 'pos' ? 'on' : '' }}" href="{{ url('/pos') }}">Kasir (POS)</a>
         <a class="{{ $active == 'pesanan' ? 'on' : '' }}" href="{{ url('/pesanan') }}">Pesanan</a>
-        <a href="{{ url('/stok') }}">Stok Harian</a>
+        <a class="{{ $active == 'stok' ? 'on' : '' }}" href="{{ url('/stok') }}">Stok Harian</a>
     </nav>
     <div class="user">
         <span>{{ auth()->user()->name ?? 'Staf Kasir' }}</span>

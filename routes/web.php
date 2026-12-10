@@ -9,6 +9,7 @@ use App\Http\Controllers\PosController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\StockController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -43,7 +44,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/pesanan/{order}/batal', [OrderController::class, 'cancel'])->name('orders.cancel');
 
         // [#3 CRUD master / stok harian]
-        Route::get('/stok', fn () => view('placeholder', ['title' => 'Stok Harian']))->name('stock.index');
+        Route::get('/stok', [StockController::class, 'index'])->name('stock.index');
+        Route::post('/stok', [StockController::class, 'update'])->name('stock.update');
     });
 
     // ===== Owner saja =====
