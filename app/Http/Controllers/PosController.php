@@ -35,12 +35,14 @@ class PosController extends Controller
     public function store(Request $request, OrderService $orders): RedirectResponse
     {
         $data = $request->validate([
+            'customer_name' => ['nullable', 'string', 'max:100'],
             'channel' => ['required', Rule::in(Order::CHANNELS)],
             'note' => ['nullable', 'string', 'max:255'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.menu_id' => ['required', 'integer', 'distinct', 'exists:menus,id'],
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:999'],
         ], [
+            'customer_name.max' => 'Nama pemesan maksimal 100 karakter.',
             'channel.required' => 'Kanal pesanan wajib dipilih.',
             'channel.in' => 'Kanal pesanan tidak valid.',
             'items.required' => 'Pilih minimal satu menu.',
@@ -56,7 +58,15 @@ class PosController extends Controller
             'qty' => (int) $row['qty'],
         ], array_values($data['items']));
 
-        $order = $orders->create($request->user()->id, $data['channel'], $items, $data['note'] ?? null);
+        $customerName = isset($data['customer_name']) ? trim($data['customer_name']) : null;
+
+        $order = $orders->create(
+            $request->user()->id,
+            $data['channel'],
+            $items,
+            $data['note'] ?? null,
+            $customerName !== '' ? $customerName : null,
+        );
 
         return redirect()
             ->route('orders.index')

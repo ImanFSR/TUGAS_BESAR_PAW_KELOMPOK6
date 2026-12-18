@@ -19,11 +19,12 @@ use Illuminate\Validation\ValidationException;
 class OrderService
 {
     /** @param array<int, array{menu_id:int, qty:int}> $items */
-    public function create(int $userId, string $channel, array $items, ?string $note = null): Order
+    public function create(int $userId, string $channel, array $items, ?string $note = null, ?string $customerName = null): Order
     {
-        return DB::transaction(function () use ($userId, $channel, $items, $note) {
+        return DB::transaction(function () use ($userId, $channel, $items, $note, $customerName) {
             $order = Order::create([
                 'invoice_no' => $this->nextInvoiceNo(),
+                'customer_name' => $customerName,
                 'user_id' => $userId,
                 'channel' => $channel,
                 'status' => 'pending',

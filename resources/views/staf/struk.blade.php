@@ -16,6 +16,9 @@
         <hr>
         <div class="line"><span>Invoice</span><b>{{ $order->invoice_no }}</b></div>
         <div class="line"><span>Tanggal</span><span>{{ $order->created_at->format('d/m/Y H:i') }}</span></div>
+        @if ($order->customer_name)
+            <div class="line"><span>Pemesan</span><span>{{ $order->customer_name }}</span></div>
+        @endif
         <div class="line"><span>Kasir</span><span>{{ $order->user->name }}</span></div>
         <div class="line"><span>Kanal</span><span>{{ \App\Support\OrderLabel::channel($order->channel) }}</span></div>
         <div class="line"><span>Status</span><span class="badge {{ \App\Support\OrderLabel::badge($order->status) }}">{{ \App\Support\OrderLabel::status($order->status) }}</span></div>

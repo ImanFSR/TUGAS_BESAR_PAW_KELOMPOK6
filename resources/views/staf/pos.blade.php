@@ -54,6 +54,11 @@
                 <div class="alert alert-error" id="clientAlert" style="margin-top:14px" hidden></div>
 
                 <div class="field" style="margin-top:14px">
+                    <label for="customer_name">Nama pemesan (opsional)</label>
+                    <input id="customer_name" name="customer_name" class="input" maxlength="100" placeholder="Contoh: Meli" value="{{ old('customer_name') }}" autocomplete="off">
+                </div>
+
+                <div class="field" style="margin-top:14px">
                     <label for="kanal">Kanal</label>
                     <select id="kanal" name="channel" class="input">
                         @foreach (\App\Models\Order::CHANNELS as $channel)

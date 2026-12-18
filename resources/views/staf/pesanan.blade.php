@@ -20,7 +20,7 @@
     @endif
 
     <form class="toolbar" method="GET" action="{{ route('orders.index') }}">
-        <input class="input" type="search" name="q" value="{{ request('q') }}" placeholder="Cari no. invoice…" aria-label="Cari invoice">
+        <input class="input" type="search" name="q" value="{{ request('q') }}" placeholder="Cari invoice / nama…" aria-label="Cari invoice atau nama pemesan">
         <select class="input" name="status" aria-label="Filter status" onchange="this.form.submit()">
             <option value="">Status: Semua</option>
             @foreach (\App\Models\Order::STATUSES as $s)
@@ -33,8 +33,10 @@
             <option value="qris" @selected(request('payment') === 'qris')>QRIS</option>
         </select>
         <select class="input" name="sort" aria-label="Urutan" onchange="this.form.submit()">
-            <option value="">Urut: Terbaru</option>
-            <option value="total" @selected(request('sort') === 'total')>Total terbesar</option>
+            <option value="terbaru" @selected(in_array(request('sort'), [null, '', 'terbaru'], true))>Urut: Terbaru</option>
+            <option value="terlama" @selected(request('sort') === 'terlama')>Urut: Terlama</option>
+            <option value="terbesar" @selected(in_array(request('sort'), ['terbesar', 'total'], true))>Total terbesar</option>
+            <option value="terkecil" @selected(request('sort') === 'terkecil')>Total terkecil</option>
         </select>
         <button type="submit" class="btn btn-sm">Cari</button>
         @if (request()->hasAny(['q', 'status', 'payment', 'sort']) && (request('q') || request('status') || request('payment') || request('sort')))
@@ -45,12 +47,13 @@
     <div class="table-wrap">
         <table>
             <thead>
-                <tr><th>Invoice</th><th>Waktu</th><th>Kanal</th><th>Total</th><th>Status</th><th>Aksi</th></tr>
+                <tr><th>Invoice</th><th>Pemesan</th><th>Waktu</th><th>Kanal</th><th>Total</th><th>Status</th><th>Aksi</th></tr>
             </thead>
             <tbody>
                 @forelse ($orders as $order)
                     <tr>
                         <td><a href="{{ route('orders.show', $order) }}"><b>{{ $order->invoice_no }}</b></a></td>
+                        <td>{{ $order->customer_name ?: '-' }}</td>
                         <td>{{ $order->created_at->format('d/m H:i') }}</td>
                         <td>{{ \App\Support\OrderLabel::channel($order->channel) }}</td>
                         <td>{{ \App\Support\OrderLabel::rupiah($order->total) }}</td>
@@ -70,7 +73,7 @@
                                     <button type="button" class="btn btn-sm btn-primary js-pay"
                                             data-action="{{ route('orders.complete', $order) }}"
                                             data-total="{{ $order->total }}"
-                                            data-invoice="{{ $order->invoice_no }}">Selesaikan &amp; bayar</button>
+                                            data-invoice="{{ $order->invoice_no }}{{ $order->customer_name ? ' · ' . $order->customer_name : '' }}">Selesaikan &amp; bayar</button>
                                 @endif
                                 @if (in_array($order->status, ['pending', 'diproses'], true))
                                     <form method="POST" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('Batalkan pesanan ini? Stok akan dikembalikan.')">
@@ -88,7 +91,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="muted" style="text-align:center;padding:28px">Belum ada pesanan. Buat pesanan pertama dari halaman Kasir.</td></tr>
+                    <tr><td colspan="7" class="muted" style="text-align:center;padding:28px">Belum ada pesanan. Buat pesanan pertama dari halaman Kasir.</td></tr>
                 @endforelse
             </tbody>
         </table>

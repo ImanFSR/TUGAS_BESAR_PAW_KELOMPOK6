@@ -13,7 +13,7 @@ class Order extends Model
     public const PAYMENTS = ['tunai', 'qris'];
 
     protected $fillable = [
-        'invoice_no', 'user_id', 'channel', 'status', 'payment_method',
+        'invoice_no', 'customer_name', 'user_id', 'channel', 'status', 'payment_method',
         'total', 'amount_paid', 'change_amount', 'note', 'completed_at',
     ];
 

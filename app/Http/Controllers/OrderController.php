@@ -14,18 +14,28 @@ use Illuminate\Validation\Rule;
  */
 class OrderController extends Controller
 {
-    /** Antrean pesanan + pencarian invoice, filter status/metode bayar, dan urutan (fitur #7). */
+    /** Antrean pesanan + pencarian invoice/nama pemesan, filter status/metode bayar, dan urutan (fitur #7). */
     public function index(Request $request)
     {
         $status = in_array($request->status, Order::STATUSES, true) ? $request->status : null;
         $payment = in_array($request->payment, Order::PAYMENTS, true) ? $request->payment : null;
-        $sort = $request->sort === 'total' ? 'total' : 'terbaru';
+        // 'total' = nilai lama (total terbesar), dipertahankan supaya link lama tetap jalan
+        $sort = in_array($request->sort, ['terbaru', 'terlama', 'terbesar', 'terkecil', 'total'], true)
+            ? ($request->sort === 'total' ? 'terbesar' : $request->sort)
+            : 'terbaru';
 
         $orders = Order::with('user')
-            ->when($request->filled('q'), fn ($q) => $q->where('invoice_no', 'like', '%' . trim($request->q) . '%'))
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $term = '%' . trim($request->q) . '%';
+                $query->where(fn ($w) => $w->where('invoice_no', 'like', $term)
+                    ->orWhere('customer_name', 'like', $term));
+            })
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when($payment, fn ($q) => $q->where('payment_method', $payment))
-            ->when($sort === 'total', fn ($q) => $q->orderByDesc('total')->orderByDesc('id'), fn ($q) => $q->latest('id'))
+            ->when($sort === 'terlama', fn ($q) => $q->orderBy('created_at')->orderBy('id'))
+            ->when($sort === 'terbesar', fn ($q) => $q->orderByDesc('total')->orderByDesc('id'))
+            ->when($sort === 'terkecil', fn ($q) => $q->orderBy('total')->orderByDesc('id'))
+            ->when($sort === 'terbaru', fn ($q) => $q->orderByDesc('created_at')->orderByDesc('id'))
             ->simplePaginate(15)
             ->withQueryString(); // supaya filter tetap aktif saat pindah halaman
 
