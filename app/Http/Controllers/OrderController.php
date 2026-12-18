@@ -7,7 +7,6 @@ use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-
 /**
  * Fitur #4 — antrean pesanan dan perpindahan status:
  * pending -> diproses -> selesai (dibayar), atau dibatalkan.
