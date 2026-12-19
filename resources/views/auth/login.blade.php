@@ -7,6 +7,7 @@
         <div class="brand-mark">M</div>
         <h1 style="text-align:center">Mpek-Mpek <span class="hl">Bu Titin</span></h1>
         <p class="muted" style="text-align:center;margin:0 0 16px">Masuk ke sistem kasir &amp; stok</p>
+        
 
         <div class="field">
             <label for="email">Email</label>

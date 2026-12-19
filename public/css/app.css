@@ -108,3 +108,8 @@ tr+tr td{border-top:2px dashed #C9D8CC}
   .nav a{padding:6px 10px;font-size:15px}
   .chip{min-height:40px;padding:0 14px}
 }
+
+/* ---------- toast ---------- */
+.toast{position:fixed;top:20px;right:20px;z-index:50;max-width:calc(100% - 40px);padding:12px 18px;background:var(--ok-bg);border:var(--bd);border-radius:12px;font-weight:800;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.15);animation:toast-in .3s ease-out,toast-out .4s ease-in 3s forwards}
+@keyframes toast-in{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes toast-out{to{opacity:0;visibility:hidden}}
