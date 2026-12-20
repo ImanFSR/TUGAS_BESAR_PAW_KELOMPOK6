@@ -8,11 +8,13 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    // Menampilkan halaman form login
     public function showLogin()
     {
         return view('auth.login');
     }
 
+    // Menampilkan form login: validasi input, cek akun, lalu arahkan sesuai peran
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
@@ -35,6 +37,7 @@ class AuthController extends Controller
         return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
     }
 
+    // Logout: akhiri sesi, lalu kembali ke login dengan notifikasi (toast)
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
