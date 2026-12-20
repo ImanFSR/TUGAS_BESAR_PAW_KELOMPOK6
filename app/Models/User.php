@@ -13,6 +13,7 @@ class User extends Authenticatable
 
     protected $fillable = ['name', 'email', 'password', 'role', 'is_active'];
 
+    // kolom yang disembunyikan saat user diubah jadi array/JSON
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
