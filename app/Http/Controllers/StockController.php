@@ -52,6 +52,9 @@ class StockController extends Controller
             $changed++;
         }
 
-        
+        return redirect()->route('stock.index')->with(
+            'status',
+            $changed > 0 ? "Stok {$changed} menu berhasil diperbarui." : 'Tidak ada perubahan stok.'
+        );
     }
 }
