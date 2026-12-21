@@ -99,6 +99,14 @@ class ReportController extends Controller
             ->orderByDesc('tanggal')
             ->get();
     }
-
+    private function summary($rows): array
+        {
+            return [
+                'transaksi' => (int) $rows->sum('transaksi'),
+                'tunai' => (int) $rows->sum('tunai'),
+                'qris' => (int) $rows->sum('qris'),
+                'total' => (int) $rows->sum('total'),
+            ];
+        }
     
 }
