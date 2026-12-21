@@ -8,7 +8,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ReportController;
+
 use App\Http\Controllers\StockController;
 
 Route::get('/', fn () => redirect()->route('login'));
