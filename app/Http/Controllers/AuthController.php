@@ -37,6 +37,7 @@ class AuthController extends Controller
         return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
     }
 
+    
     // Logout: akhiri sesi, lalu kembali ke login dengan notifikasi (toast)
     public function logout(Request $request): RedirectResponse
     {
